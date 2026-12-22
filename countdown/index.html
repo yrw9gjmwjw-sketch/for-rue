@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>💣 Countdown to 2027</title>
+<meta name="claude:search" content="A suspenseful bomb-themed countdown to 1 January 2027. It shows a lit fuse, days, hours, minutes and seconds, an optional ticking sound, and a BLOCKED explosion at zero.">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@600;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#070405;--red:#ff2b2b;--amber:#ffb020;--txt:#f4e9e6}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--txt);font-family:Cairo,system-ui,sans-serif;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px 14px;text-align:center;overflow-x:hidden}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#glow{position:fixed;inset:0;pointer-events:none;background:radial-gradient(circle,transparent 45%,rgba(255,20,20,.38));opacity:.25}
+#glow.beat{animation:beat .6s ease-out}
+@keyframes beat{15%{opacity:1}}
+.tape{position:fixed;left:-10%;width:120%;height:20px;background:repeating-linear-gradient(45deg,#f5c400 0 18px,#111 18px 36px)}
+.t1{top:14px;transform:rotate(-2deg)}.t2{bottom:14px;transform:rotate(2deg)}
+h1{font-size:clamp(1.1rem,5vw,1.7rem);font-weight:900;color:var(--red);text-shadow:0 0 14px var(--red)}
+svg{width:min(62vw,250px);overflow:visible}
+#spark{transform-box:fill-box;transform-origin:center;animation:sp .15s infinite alternate}
+@keyframes sp{to{transform:scale(1.5) rotate(40deg)}}
+.shake{animation:shake .35s infinite}
+@keyframes shake{25%{transform:translate(-4px,2px) rotate(-2deg)}75%{transform:translate(4px,-2px) rotate(2deg)}}
+</style>
+<div id="glow"></div><div class="tape t1"></div><div class="tape t2"></div>
+<h1>⚠️ BOMB ARMED ⚠️</h1>
+<svg id="bomb" viewBox="0 0 220 220" aria-label="Bomb with a lit fuse">
+  <path id="fuse" d="M135 62 C140 20 185 18 195 48" fill="none" stroke="#c9a46a" stroke-width="6" stroke-linecap="round"/>
+  <g transform="rotate(30 130 75)"><rect x="112" y="55" width="36" height="30" rx="5" fill="#3a3a42"/></g>
+  <circle cx="100" cy="132" r="78" fill="#17161b" stroke="#3a3a42" stroke-width="3"/>
+  <path d="M52 112 Q62 80 94 70" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="10" stroke-linecap="round"/>
+  <circle id="led" cx="100" cy="142" r="13" fill="#ff2b2b"/>
+  <g id="sparkpos"><path id="spark" d="M0-20L5-6 19-9 9 2 18 14 4 9 0 22-5 9-19 13-9 1-18-11-5-6Z" fill="#ffb020"/><circle r="6" fill="#fff6c8"/></g>
+</svg>
+<style>
+#clock{display:flex;direction:ltr;gap:8px;justify-content:center}
+.u{background:#140808;border:1px solid #5a1313;border-radius:10px;padding:10px 4px;width:min(21vw,96px);box-shadow:inset 0 0 18px #3b0505}
+.u b{display:block;font:400 clamp(2rem,10vw,3.2rem) "Share Tech Mono",monospace;color:var(--red);text-shadow:0 0 12px var(--red)}
+.u span{font-size:.8rem;opacity:.75}
+#msg{font-size:clamp(1.1rem,5.2vw,1.6rem);font-weight:900}
+#msg bdi{color:var(--amber)}
+#left{font-size:.95rem;opacity:.8}
+button{font:600 .95rem Cairo,sans-serif;background:transparent;color:var(--txt);border:1px solid var(--red);border-radius:99px;padding:6px 20px;cursor:pointer}
+</style>
+<div id="clock" role="timer">
+  <div class="u"><b id="d">--</b><span>Days</span></div>
+  <div class="u"><b id="h">--</b><span>Hours</span></div>
+  <div class="u"><b id="m">--</b><span>Minutes</span></div>
+  <div class="u"><b id="s">--</b><span>Seconds</span></div>
+</div>
+<p id="msg">Time left <bdi>to block each other</bdi> 🚫</p>
+<p id="left"></p>
+<button id="snd">🔇 Turn ticking on</button>
+<style>
+#boom{position:fixed;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(circle,#fff 0,#ffb020 18%,#d11 45%,#070405 80%);z-index:5;animation:bm .7s ease-out}
+#boom b{font:900 clamp(3rem,17vw,8rem) Cairo,sans-serif;direction:ltr;text-shadow:0 4px 30px #000}
+#boom p{font-size:1.4rem;font-weight:900;text-shadow:0 2px 10px #000}
+@keyframes bm{from{transform:scale(.1);opacity:0}}
+</style>
+<div id="boom"><div style="font-size:5rem">💥</div><b>BLOCKED</b><p>Time's up.. 🚫</p></div>
+<script>
+const $=id=>document.getElementById(id);
+const target=new Date(2027,0,1).getTime(), opened=Date.now();
+const total=Math.max(target-opened,1), fuse=$('fuse'), len=fuse.getTotalLength();
+let ac=null, on=false, timer;
+function tone(f,t,v){const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+.09);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.1)}
+$('snd').onclick=()=>{try{ac=ac||new AudioContext();ac.resume();on=!on;$('snd').textContent=on?'🔊 Turn ticking off':'🔇 Turn ticking on'}catch(e){}};
+// The fuse burns over the last 30 days
+const span=30*864e5;
+function tick(){
+  const ms=Math.max(target-Date.now(),0), sec=Math.ceil(ms/1000);
+  const v={d:Math.floor(sec/86400),h:Math.floor(sec/3600)%24,m:Math.floor(sec/60)%60,s:sec%60};
+  for(const k in v)$(k).textContent=String(v[k]).padStart(2,'0');
+  const r=Math.min(ms/span,1), L=Math.max(len*r,4);
+  fuse.style.strokeDasharray=L+' '+len;
+  const p=fuse.getPointAtLength(L);
+  $('sparkpos').setAttribute('transform',`translate(${p.x} ${p.y})`);
+  $('left').textContent=`Only about ${Math.ceil(ms/36e5)} hours left.. make them count 👀`;
+  if(ms<=0){$('boom').style.display='flex';clearInterval(timer);return}
+  const g=$('glow');g.classList.remove('beat');void g.offsetWidth;g.classList.add('beat');
+  $('led').style.opacity=v.s%2?1:.25;
+  $('bomb').classList.toggle('shake',ms<864e5);
+  if(on){tone(1100,0,.12);if(ms<36e5)tone(800,.5,.12)}
+}
+timer=setInterval(tick,1000);tick();
+</script>
+</body>
+</html>
